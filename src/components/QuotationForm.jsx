@@ -15,8 +15,8 @@ if (typeof window !== 'undefined') {
   window.Buffer = Buffer;
 }
 
-const signatureImage = "/images/signature1.png";
-const companyLogo = "/images/LOGO%20c.png";
+const signatureImage = "/images/signature.png";
+const companyLogo = "/images/LOGO.png";
 
 // Constants
 const CURRENCY_SYMBOLS = {
@@ -30,10 +30,10 @@ const CURRENCY_SYMBOLS_PDF = {
 };
 
 const BANK_DETAILS = {
-  bankName: 'Karnataka Bank (Zirakpur)',
-  accountNumber: '0899202400002001',
+  bankName: 'Au Small Finance Bank (Zirakpur)',
+  accountNumber: '2502247976915837',
   accountName: 'Building India Digital',
-  ifscCode: 'KARB0000899'
+  ifscCode: 'AUBL0002479'
 };
 
 const INITIAL_FORM_DATA = {
@@ -46,6 +46,28 @@ const INITIAL_FORM_DATA = {
 
 const INITIAL_QUOTATION_INFO = {
   number: '', date: '', referenceNumber: 0
+};
+
+const generateRandomRefNum = () => Math.floor(10 + Math.random() * 90) * 100 + 1;
+
+const createQuotationInfo = (selectedDate = new Date(), customRefNum = null, isRevised = false) => {
+  const year = selectedDate.getFullYear();
+  const month = String(selectedDate.getMonth() + 1).padStart(2, '0');
+  const day = String(selectedDate.getDate()).padStart(2, '0');
+
+  let referenceNumber = customRefNum;
+  if (!referenceNumber || referenceNumber === 0) {
+    referenceNumber = generateRandomRefNum();
+  }
+
+  const baseNumber = `${year}/${month}/${day}/${referenceNumber}`;
+  const revisionSuffix = isRevised ? '/REV' : '';
+
+  return {
+    number: `${baseNumber}${revisionSuffix}`,
+    date: selectedDate.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }).replace(/ /g, '-'),
+    referenceNumber
+  };
 };
 
 // PDF Styles
@@ -104,7 +126,7 @@ const styles = StyleSheet.create({
     borderRightColor: '#000000',
     borderRightStyle: 'solid',
     minHeight: 24,
-    alignItems: 'center',
+    alignItems: 'stretch',
   },
   tableHeaderColLeft: {
     width: '20%',
@@ -762,8 +784,8 @@ const QuotationPDF = ({ formData, quotationInfo, subscriptionItems }) => {
   const isExtraCompact = false;
   const isUltraCompact = false;
 
-  const logoWidth = isCompact ? 210 : 240;
-  const logoHeight = isCompact ? 58 : 68;
+  const logoWidth = isCompact ? 290 : 315;
+  const logoHeight = isCompact ? 106 : 122;
   const headerBottomMargin = isCompact ? 5 : 8;
   const headerRowMargin = isCompact ? 2 : 4;
   const clientInfoMarginBottom = isCompact ? 3 : 5;
@@ -811,7 +833,7 @@ const QuotationPDF = ({ formData, quotationInfo, subscriptionItems }) => {
     <View style={{ marginBottom: headerBottomMargin }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: headerRowMargin, marginTop: 0 }}>
         {/* Address & Phone Left Section */}
-        <View style={{ width: 270 }}>
+        <View style={{ width: 250 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 4 }}>
             <Svg viewBox="0 0 24 24" style={{ width: 14, height: 14, marginRight: 5, flexShrink: 0 }}>
               <Path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5-2.5z" fill="#000000" />
@@ -821,7 +843,7 @@ const QuotationPDF = ({ formData, quotationInfo, subscriptionItems }) => {
               <Text style={{ fontSize: 10.0, fontFamily: 'Helvetica-Bold', lineHeight: 1.2 }}>Zirakpur, Punjab Pin : 140603</Text>
             </View>
           </View>
-          <View style={{ backgroundColor: '#000000', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', height: isExtraCompact ? 16 : 18, width: 260 }}>
+          <View style={{ backgroundColor: '#000000', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', height: isExtraCompact ? 16 : 18, width: 245 }}>
             <Svg viewBox="0 0 24 24" style={{ width: 10, height: 10, marginRight: 4 }}>
               <Path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z" fill="#ffffff" />
             </Svg>
@@ -1001,7 +1023,7 @@ const QuotationPDF = ({ formData, quotationInfo, subscriptionItems }) => {
               </Text>
             </View>
             <Text style={{ fontFamily: 'Helvetica-Bold', fontSize: wordAmountFontSize, textAlign: 'center', marginTop: isExtraCompact ? 2 : 5, color: '#FF0000', marginBottom: isExtraCompact ? 2 : 5 }}>
-              * Cheques should be drawn in favour of BiD
+              * Cheques should be drawn in favour of Devine Studio
             </Text>
           </View>
 
@@ -1018,10 +1040,6 @@ const QuotationPDF = ({ formData, quotationInfo, subscriptionItems }) => {
                 <Text style={[styles.paymentValue, { fontSize: paymentValFont }]}>{formData.accountNumber}</Text>
               </View>
               <View style={[styles.paymentItem, { marginBottom: paymentMarginBottom }]}>
-                <Text style={[styles.paymentLabel, { fontSize: paymentLabelFont }]}>Account Name</Text>
-                <Text style={[styles.paymentValue, { fontSize: paymentValFont }]}>{formData.accountName}</Text>
-              </View>
-              <View style={[styles.paymentItem, { marginBottom: paymentMarginBottom }]}>
                 <Text style={[styles.paymentLabel, { fontSize: paymentLabelFont }]}>IFSC Code</Text>
                 <Text style={[styles.paymentValue, { fontSize: paymentValFont }]}>{formData.ifscCode}</Text>
               </View>
@@ -1033,17 +1051,17 @@ const QuotationPDF = ({ formData, quotationInfo, subscriptionItems }) => {
             <View style={{ marginBottom: spacingMargin }}>
               <Text style={[styles.sectionHeader, { fontSize: sectionHeaderFont, marginTop: 0, marginBottom: sectionHeaderMarginBottom }]}>DECLARATION</Text>
               <Text style={[styles.declarationText, { fontSize: declarationTextFont, marginBottom: isExtraCompact ? 2 : 4 }]}>
-                This is an application for Promotional services to BUILDING INDIA DIGITAL.
+                This is an application for Promotional services to deVine sTudio.
               </Text>
               {[
                 "All information including text & picture to be provided by the client.",
-                "BUILDING INDIA DIGITAL shall not be liable for any claims/damages.",
+                "deVine sTudio shall not be liable for any claims/damages.",
                 "Work shall commence only after clearance of cheques/pay order.",
                 "We are not responsible for future changes if business page already made by client.",
-                "BUILDING INDIA DIGITAL will take 60 days to complete the services/work.",
+                "deVine sTudio will take 60 days to complete the services/work.",
                 "After work starts there will be No Claim & No Refund.",
                 "Payment covered under 'Advertising Contract' u/s 194C. TDS @2% if applicable.",
-                "I allow BUILDING INDIA DIGITAL to make commercial calls to my mobile number(s).",
+                "I allow deVine sTudio to make commercial calls to my mobile number(s).",
                 "This declaration holds valid even if numbers registered for NDNC."
               ].map((item, index) => (
                 <Text key={index} style={[styles.declarationItem, { fontSize: declarationItemFont, lineHeight: declarationItemLineHeight, marginBottom: isExtraCompact ? 0.8 : 2.0 }]}>• {item}</Text>
@@ -1060,7 +1078,7 @@ const QuotationPDF = ({ formData, quotationInfo, subscriptionItems }) => {
               <View style={styles.signatureBox}>
                 <Text style={[styles.signatureLabel, { fontSize: signatureLabelFont }]}>ORGANISATION SIGNATURE</Text>
                 <View style={{ marginTop: isExtraCompact ? 0 : 2, alignItems: 'flex-start' }}>
-                  <Image src={signatureImage} style={[styles.signatureImage, { width: signatureImageWidth, height: signatureImageHeight }]} />
+                  <Image src={signatureImage} style={[styles.signatureImage, { width: signatureImageWidth, height: signatureImageHeight, objectFit: 'contain' }]} />
                 </View>
               </View>
             </View>
@@ -1074,44 +1092,44 @@ const QuotationPDF = ({ formData, quotationInfo, subscriptionItems }) => {
 
           <View style={styles.termsSection}>
             <Text style={styles.termsBoldText}>1. GENERAL</Text>
-            <Text style={styles.termsText}><Text style={{ fontFamily: 'Helvetica-Bold' }}>1.1</Text> The terms & conditions contained herein shall constitute and form an entire Agreement (hereinafter referred to as Agreement between BUILDING INDIA DIGITAL and the Customer.</Text>
+            <Text style={styles.termsText}><Text style={{ fontFamily: 'Helvetica-Bold' }}>1.1</Text> The terms & conditions contained herein shall constitute and form an entire Agreement (hereinafter referred to as Agreement between deVine sTudio and the Customer.</Text>
             <Text style={styles.termsText}><Text style={{ fontFamily: 'Helvetica-Bold' }}>1.2.</Text> Any clause of the Terms and conditions if deemed invalid, void or for any reason becomes unenforceable, shall be deemed severable and shall not affect the validity and enforce ability of the remaining clauses of the conditions of this agreement.</Text>
 
             <Text style={[styles.termsBoldText, { marginTop: 6 }]}>2. SERVICES.EXCLUSIONS & PERFORMANCE</Text>
             <Text style={styles.termsText}><Text style={{ fontFamily: 'Helvetica-Bold' }}>2.1</Text> In the event the advertisement requirements requested by the Customer fell within the restricted category of face book & you tube or are not supported by face book & you tube are one against the policy of face book & youtube.</Text>
-            <Text style={styles.termsText}><Text style={{ fontFamily: 'Helvetica-Bold' }}>2.2</Text> BUILDING INDIA DIGITAL reserves the right to refuse or cancel any advertising requirement at its sole discretion, with or without cause, at any time, Balanced advertising budget will not be refunded to the Customer.</Text>
+            <Text style={styles.termsText}><Text style={{ fontFamily: 'Helvetica-Bold' }}>2.2</Text> deVine sTudio reserves the right to refuse or cancel any advertising requirement at its sole discretion, with or without cause, at any time, Balanced advertising budget will not be refunded to the Customer.</Text>
 
             <Text style={[styles.termsBoldText, { marginTop: 6 }]}>3. CONSIDERATION</Text>
-            <Text style={styles.termsText}><Text style={{ fontFamily: 'Helvetica-Bold' }}>3.1</Text> The considerations means the cost of the package, purchased by the Customer from BUILDING INDIA DIGITAL.</Text>
-            <Text style={styles.termsText}><Text style={{ fontFamily: 'Helvetica-Bold' }}>3.2</Text> BUILDING INDIA DIGITAL reserves the right to charge for any additional work executed by BUILDING INDIA DIGITAL:</Text>
-            <Text style={styles.termsText}><Text style={{ fontFamily: 'Helvetica-Bold' }}>3.3</Text> In the vent the Customer agree to pay the consideration for the services via ECS mode, than the same cannot be cancelled by the Customer amidst the terms of the agreement, unless the Agreement is earlier terminated by BUILDING INDIA DIGITAL at its sole discretion or by mutual consent of BUILDING INDIA DIGITAL and the customer.</Text>
+            <Text style={styles.termsText}><Text style={{ fontFamily: 'Helvetica-Bold' }}>3.1</Text> The considerations means the cost of the package, purchased by the Customer from deVine sTudio.</Text>
+            <Text style={styles.termsText}><Text style={{ fontFamily: 'Helvetica-Bold' }}>3.2</Text> deVine sTudio reserves the right to charge for any additional work executed by deVine sTudio:</Text>
+            <Text style={styles.termsText}><Text style={{ fontFamily: 'Helvetica-Bold' }}>3.3</Text> In the vent the Customer agree to pay the consideration for the services via ECS mode, than the same cannot be cancelled by the Customer amidst the terms of the agreement, unless the Agreement is earlier terminated by deVine sTudio at its sole discretion or by mutual consent of deVine sTudio and the customer.</Text>
 
             <Text style={[styles.termsBoldText, { marginTop: 6 }]}>4. INDEMNITY</Text>
-            <Text style={styles.termsText}><Text style={{ fontFamily: 'Helvetica-Bold' }}>4.1</Text> Customer shall indemnify and hold BUILDING INDIA DIGITAL harmless from all claims, costs, proceedings, damages and expenses (including legal professional fees and expenses), awarded against or paid by BUILDING INDIA DIGITAL as a result of or in connection with any alleged or actual infringement of any third party's. intellectual property right (including copyright) or other rights arisging out of the use or supply of the information by soon behalf of the Customer to BUILDING INDIA DIGITAL.</Text>
+            <Text style={styles.termsText}><Text style={{ fontFamily: 'Helvetica-Bold' }}>4.1</Text> Customer shall indemnify and hold deVine sTudio harmless from all claims, costs, proceedings, damages and expenses (including legal professional fees and expenses), awarded against or paid by deVine sTudio as a result of or in connection with any alleged or actual infringement of any third party&apos;s. intellectual property right (including copyright) or other rights arisging out of the use or supply of the information by soon behalf of the Customer to deVine sTudio.</Text>
 
             <Text style={[styles.termsBoldText, { marginTop: 6 }]}>5. TERMINATION</Text>
             <Text style={styles.termsText}><Text style={{ fontFamily: 'Helvetica-Bold' }}>5.1</Text> If the contract is terminated by the customer before services under this Agreement are to begin executions or are in the process of completion that in such an event, under no circumstances, of the consideration paid or agreed to be the Customer, shall not be refundable and the same shall not be forfeited in full.</Text>
 
             <Text style={[styles.termsBoldText, { marginTop: 6 }]}>6. MISCELLANEOUS</Text>
-            <Text style={styles.termsText}><Text style={{ fontFamily: 'Helvetica-Bold' }}>6.1</Text> BUILDING INDIA DIGITAL SHALL be permitted to identify customer, as BUILDING INDIA DIGITAL client and may use customer's name in connection with BUILDING INDIA DIGITAL marketing invitative.</Text>
-            <Text style={styles.termsText}><Text style={{ fontFamily: 'Helvetica-Bold' }}>6.2</Text> Customer agrees and permits BUILDING INDIA DIGITAL to make calls and messages on his mobile and office contact numbers subsequent to the signing of this agreement.</Text>
+            <Text style={styles.termsText}><Text style={{ fontFamily: 'Helvetica-Bold' }}>6.1</Text> deVine sTudio SHALL be permitted to identify customer, as deVine sTudio client and may use customer&apos;s name in connection with deVine sTudio marketing invitative.</Text>
+            <Text style={styles.termsText}><Text style={{ fontFamily: 'Helvetica-Bold' }}>6.2</Text> Customer agrees and permits deVine sTudio to make calls and messages on his mobile and office contact numbers subsequent to the signing of this agreement.</Text>
 
             <Text style={[styles.termsBoldText, { marginTop: 6 }]}>7. DISCLAIMER</Text>
-            <Text style={styles.termsText}><Text style={{ fontFamily: 'Helvetica-Bold' }}>7.1</Text> BUILDING INDIA DIGITAL makes no representation, warranties or guarantees of any kind as to the level of sales, purchase, click, sales leads or other performance that customer can expect from advertising campaign through BUILDING INDIA DIGITAL any bstimated provided by BUILDING INDIA DIGITAL to the customer are not intended to create any binding obligation or to be relied upon by the customer and the same are mere estimates.</Text>
-            <Text style={styles.termsText}><Text style={{ fontFamily: 'Helvetica-Bold' }}>7.2</Text> BUILDING INDIA DIGITAL will not be liable for any loss of profit, loss of contract, loss of use, or nay idrect and/or indirect and/or any consequential loss damage and expenses sustained incurred by the customer as a result of any acts or omission or information or advise given in any form by or on behalf of BUILDING INDIA DIGITAL to the customer and the customer is advised to make its own inquiries and use its own judgement and/or intellect before taking any decision regarding the same.</Text>
-            <Text style={styles.termsText}><Text style={{ fontFamily: 'Helvetica-Bold' }}>7.3</Text> In addition to the above it is further agreed that the customer shall be solely liable for any loss or damage, whther monetary or other suffered by it as a result of any change effected by it on its own in the website by using CMS and BUILDING INDIA DIGITAL shall not be held liable any account whatsoever,</Text>
-            <Text style={styles.termsText}><Text style={{ fontFamily: 'Helvetica-Bold' }}>7.4</Text> Customer would be provided access to reporting interface by BUILDING INDIA DIGITAL showcasing all the critical performance parametershowever BUILDING INDIA DIGITAL accept no liability based on performance.</Text>
+            <Text style={styles.termsText}><Text style={{ fontFamily: 'Helvetica-Bold' }}>7.1</Text> deVine sTudio makes no representation, warranties or guarantees of any kind as to the level of sales, purchase, click, sales leads or other performance that customer can expect from advertising campaign through deVine sTudio any bstimated provided by deVine sTudio to the customer are not intended to create any binding obligation or to be relied upon by the customer and the same are mere estimates.</Text>
+            <Text style={styles.termsText}><Text style={{ fontFamily: 'Helvetica-Bold' }}>7.2</Text> deVine sTudio will not be liable for any loss of profit, loss of contract, loss of use, or nay idrect and/or indirect and/or any consequential loss damage and expenses sustained incurred by the customer as a result of any acts or omission or information or advise given in any form by or on behalf of deVine sTudio to the customer and the customer is advised to make its own inquiries and use its own judgement and/or intellect before taking any decision regarding the same.</Text>
+            <Text style={styles.termsText}><Text style={{ fontFamily: 'Helvetica-Bold' }}>7.3</Text> In addition to the above it is further agreed that the customer shall be solely liable for any loss or damage, whther monetary or other suffered by it as a result of any change effected by it on its own in the website by using CMS and deVine sTudio shall not be held liable any account whatsoever,</Text>
+            <Text style={styles.termsText}><Text style={{ fontFamily: 'Helvetica-Bold' }}>7.4</Text> Customer would be provided access to reporting interface by deVine sTudio showcasing all the critical performance parametershowever deVine sTudio accept no liability based on performance.</Text>
 
             <Text style={[styles.termsBoldText, { marginTop: 6 }]}>8. FORCE MAJEURE</Text>
             <Text style={styles.termsText}><Text style={{ fontFamily: 'Helvetica-Bold' }}>8.1</Text> Neither party will be liable to the other, for any delay or failure to fulfill obligations set for till in this agreement caused by force major reasons or crcumstances beyond their control.</Text>
 
             <Text style={[styles.termsBoldText, { marginTop: 6 }]}>9. COMMUNICATION</Text>
             <Text style={styles.termsText}><Text style={{ fontFamily: 'Helvetica-Bold' }}>9.1</Text> Any notice send by the customer with respect to this agreement has be in writing and has to be sent registered post at the following address. F-140, 4th Floor, Phase-8B, Mohali, Punjab.</Text>
-            <Text style={styles.termsText}><Text style={{ fontFamily: 'Helvetica-Bold' }}>9.2</Text> In case of any query the Customer can contact the Manager of BUILDING INDIA DIGITAL between 10Am to 6 PM between Monday to Friday on the phone number given on the face of the present invoice.</Text>
+            <Text style={styles.termsText}><Text style={{ fontFamily: 'Helvetica-Bold' }}>9.2</Text> In case of any query the Customer can contact the Manager of deVine sTudio between 10Am to 6 PM between Monday to Friday on the phone number given on the face of the present invoice.</Text>
 
             <Text style={[styles.termsBoldText, { marginTop: 6 }]}>10. GOVERNING LAW AND JURISDICTION</Text>
             <Text style={styles.termsText}><Text style={{ fontFamily: 'Helvetica-Bold' }}>10.1</Text> The agreement, its validity, construction, interpretation, effect, performance and termination shall be governed by the laws (both substantive and procedural) as applicable in India From time to time.</Text>
-            <Text style={styles.termsText}><Text style={{ fontFamily: 'Helvetica-Bold' }}>10.2</Text> Any dispute or diffrence arising out of or in connection with this agreement including its interpretation there of between BUILDING INDIA DIGITAL customer shall be subject to the exclusive jurisdiction to the courts of Mohali (Punjab) only.</Text>
+            <Text style={styles.termsText}><Text style={{ fontFamily: 'Helvetica-Bold' }}>10.2</Text> Any dispute or diffrence arising out of or in connection with this agreement including its interpretation there of between deVine sTudio customer shall be subject to the exclusive jurisdiction to the courts of Mohali (Punjab) only.</Text>
 
             <Text style={[styles.termsBoldText, { marginTop: 6 }]}>11. ABOVE PACKAGE IS FOR 1 ID ONLY</Text>
           </View>
@@ -1286,7 +1304,7 @@ const QuotationForm = () => {
   const [currentQuotationId, setCurrentQuotationId] = useState(null);
   const [editorContent, setEditorContent] = useState('');
   const [formData, setFormData] = useState(INITIAL_FORM_DATA);
-  const [quotationInfo, setQuotationInfo] = useState(INITIAL_QUOTATION_INFO);
+  const [quotationInfo, setQuotationInfo] = useState(() => createQuotationInfo());
   const [activeTab, setActiveTab] = useState('editor');
   const [openFolders, setOpenFolders] = useState({});
   const [isSpeedDialOpen, setIsSpeedDialOpen] = useState(false);
@@ -1296,7 +1314,7 @@ const QuotationForm = () => {
     const sorted = [...savedQuotations].sort((a, b) => new Date(b.savedAt || 0) - new Date(a.savedAt || 0));
 
     sorted.forEach(quot => {
-      const date = new Date(quot.savedAt || Date.now());
+      const date = quot.savedAt ? new Date(quot.savedAt) : new Date(0);
       const monthYear = date.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
       const groupKey = `${date.getFullYear()}-${String(date.getMonth()).padStart(2, '0')}`;
 
@@ -1329,25 +1347,13 @@ const QuotationForm = () => {
   const formatNumber = (num) => num ? parseFloat(num).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '';
 
   const generateQuotationInfo = (selectedDate = new Date(), customRefNum = null) => {
-    const date = selectedDate;
-    const year = date.getFullYear();
-    const month = String(date.getMonth() + 1).padStart(2, '0');
-    const day = String(date.getDate()).padStart(2, '0');
-
-    let referenceNumber = customRefNum || quotationInfo.referenceNumber;
-    if (!referenceNumber || referenceNumber === 0) {
-      const randomPrefix = Math.floor(10 + Math.random() * 90);
-      referenceNumber = randomPrefix * 100 + 1;
-    }
-
-    const baseNumber = `${year}/${month}/${day}/${referenceNumber}`;
-    const revisionSuffix = formData.isRevised ? '/REV' : '';
-
-    setQuotationInfo({
-      number: `${baseNumber}${revisionSuffix}`,
-      date: date.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }).replace(/ /g, '-'),
-      referenceNumber
-    });
+    setQuotationInfo(
+      createQuotationInfo(
+        selectedDate,
+        customRefNum || quotationInfo.referenceNumber,
+        formData.isRevised
+      )
+    );
   };
 
   const downloadPDF = async () => {
@@ -1374,9 +1380,6 @@ const QuotationForm = () => {
       alert('Error generating PDF: ' + (error?.message || 'Unknown error'));
     }
   };
-
-  useEffect(() => { generateQuotationInfo(); }, []);
-  useEffect(() => { generateQuotationInfo(); }, [formData.isRevised, formData.revisionNumber]);
 
   useEffect(() => {
     const fetchQuotations = async () => {
@@ -1490,7 +1493,7 @@ const QuotationForm = () => {
   };
 
   const loadQuotation = (quotation) => {
-    setFormData(quotation.formData);
+    setFormData({ ...quotation.formData, ...BANK_DETAILS });
     setSubscriptionItems(quotation.subscriptionItems);
 
     let updatedQuotationInfo = { ...INITIAL_QUOTATION_INFO, ...(quotation?.quotationInfo || {}) };
@@ -1503,8 +1506,7 @@ const QuotationForm = () => {
       const [_, year, month, day, refNumStr, rest] = oldFormatMatch;
       let refNum = parseInt(refNumStr, 10);
       if (!refNum || refNum === 0) {
-        const randomPrefix = Math.floor(10 + Math.random() * 90);
-        refNum = randomPrefix * 100 + 1;
+        refNum = generateRandomRefNum();
       }
       const isRevised = quotation.formData?.isRevised || num.includes('/REV') || num.includes('/Rev') || num.includes('/R');
       const suffix = isRevised ? '/REV' : '';
@@ -1553,6 +1555,7 @@ const QuotationForm = () => {
 
       setFormData({
         ...quotation.formData,
+        ...BANK_DETAILS,
         isRevised: true,
         revisionNumber: nextRevision
       });
@@ -1811,11 +1814,11 @@ const QuotationForm = () => {
               />
             )}
 
-            <div className="p-8 print:p-0">
+            <div className="p-4 sm:p-8 print:p-0">
               {/* Header */}
               <div className="mb-6">
-                <div className="flex justify-between items-center">
-                  <div>
+                <div className="flex flex-col-reverse sm:flex-row sm:justify-between sm:items-center gap-4">
+                  <div className="w-full sm:w-auto">
                     <div className="flex items-center gap-2">
                       <MapPin size={18} className="text-black flex-shrink-0" />
                       <div className="text-sm font-bold leading-tight">
@@ -1823,17 +1826,16 @@ const QuotationForm = () => {
                         <div>Zirakpur, Punjab Pin : 140603</div>
                       </div>
                     </div>
-                    <div className="bg-black text-white px-3 py-1 mt-2.5 flex items-center justify-center gap-2 w-72">
+                    <div className="bg-black text-white px-3 py-1 mt-2.5 flex items-center justify-center gap-2 w-full max-w-72 md:w-72">
                       <Phone size={12} fill="white" className="text-white" />
                       <span className="text-xs font-bold tracking-wider">90414-99964/73</span>
                     </div>
                   </div>
-                  <div className="text-right">
+                  <div className="w-full sm:w-auto flex justify-center sm:justify-end">
                     <img
                       src={companyLogo}
                       alt="Company Logo"
-                      className="object-contain"
-                      style={{ width: '300px', height: '95px' }}
+                      className="w-full max-w-[320px] sm:w-[260px] md:w-[350px] lg:w-[435px] h-auto object-contain"
                     />
                   </div>
                 </div>
@@ -1956,7 +1958,7 @@ const QuotationForm = () => {
                   <div className="text-center text-sm font-semibold mt-1">(GST EXTRA)</div>
                 </div>
                 <div className="text-center text-sm font-bold text-red-600 mb-6">
-                  * Cheques should be drawn in favour of BiD
+                  * Cheques should be drawn in favour of Devine Studio
                 </div>
 
                 {/* Payment Details */}
@@ -1972,10 +1974,6 @@ const QuotationForm = () => {
                       <div className="text-sm font-semibold text-gray-900">{formData.accountNumber}</div>
                     </div>
                     <div className="mb-2">
-                      <div className="text-sm font-bold text-gray-700">Account Name</div>
-                      <div className="text-sm font-semibold text-gray-900">{formData.accountName}</div>
-                    </div>
-                    <div className="mb-2">
                       <div className="text-sm font-bold text-gray-700">IFSC Code</div>
                       <div className="text-sm font-semibold text-gray-900">{formData.ifscCode}</div>
                     </div>
@@ -1983,16 +1981,16 @@ const QuotationForm = () => {
 
                   <h3 className="text-lg font-bold mb-3">DECLARATION</h3>
                   <div className="space-y-2 text-sm leading-relaxed font-medium">
-                    <p className="font-semibold">This is an application for Promotional services to BUILDING INDIA DIGITAL.</p>
+                    <p className="font-semibold">This is an application for Promotional services to deVine sTudio.</p>
                     {[
                       "All information including text & picture to be provided by the client who should also be the legal copyright owner.",
-                      "BUILDING INDIA DIGITAL shall not be liable for any claims/damages arising out of content posted.",
+                      "deVine sTudio shall not be liable for any claims/damages arising out of content posted.",
                       "Work shall commence only after clearance of cheques/pay order.",
                       "We are not responsible for future changes if business page already made by client.",
-                      "BUILDING INDIA DIGITAL will take 60 days to complete the services/work.",
+                      "deVine sTudio will take 60 days to complete the services/work.",
                       "After work starts there will be No Claim & No Refund.",
                       "Payment covered under 'Advertising Contract' u/s 194C. TDS @2% if applicable.",
-                      "I allow BUILDING INDIA DIGITAL to make commercial calls to my mobile number(s).",
+                      "I allow deVine sTudio to make commercial calls to my mobile number(s).",
                       "This declaration holds valid even if numbers registered for NDNC."
                     ].map((term, index) => (
                       <p key={index} className="flex items-start font-medium">
@@ -2037,26 +2035,26 @@ const QuotationForm = () => {
                 <div className="space-y-3 text-sm leading-relaxed font-medium">
                   <div>
                     <h4 className="font-bold mb-1">1. GENERAL</h4>
-                    <p className="mb-1">1.1 The terms & conditions contained herein shall constitute and form an entire Agreement (hereinafter referred to as Agreement between BUILDING INDIA DIGITAL and the Customer.</p>
+                    <p className="mb-1">1.1 The terms & conditions contained herein shall constitute and form an entire Agreement (hereinafter referred to as Agreement between deVine sTudio and the Customer.</p>
                     <p className="mb-1">1.2. Any clause of the Terms and conditions if deemed invalid, void or for any reason becomes unenforceable, shall be deemed severable and shall not affect the validity and enforce ability of the remaining clauses of the conditions of this agreement.</p>
                   </div>
 
                   <div>
                     <h4 className="font-bold mb-1">2. SERVICES.EXCLUSIONS & PERFORMANCE</h4>
                     <p className="mb-1">2.1 In the event the advertisement requirements requested by the Customer fell within the restricted category of face book & you tube or are not supported by face book & you tube are one against the policy of face book & youtube.</p>
-                    <p className="mb-1">2.2 BUILDING INDIA DIGITAL reserves the right to refuse or cancel any advertising requirement at its sole discretion, with or without cause, at any time, Balanced advertising budget will not be refunded to the Customer.</p>
+                    <p className="mb-1">2.2 deVine sTudio reserves the right to refuse or cancel any advertising requirement at its sole discretion, with or without cause, at any time, Balanced advertising budget will not be refunded to the Customer.</p>
                   </div>
 
                   <div>
                     <h4 className="font-bold mb-1">3. CONSIDERATION</h4>
-                    <p className="mb-1">3.1 The considerations means the cost of the package, purchased by the Customer from BUILDING INDIA DIGITAL.</p>
-                    <p className="mb-1">3.2 BUILDING INDIA DIGITAL reserves the right to charge for any additional work executed by BUILDING INDIA DIGITAL:</p>
-                    <p className="mb-1">3.3 In the vent the Customer agree to pay the consideration for the services via ECS mode, than the same cannot be cancelled by the Customer amidst the terms of the agreement, unless the Agreement is earlier terminated by BUILDING INDIA DIGITAL at its sole discretion or by mutual consent of BUILDING INDIA DIGITAL and the customer.</p>
+                    <p className="mb-1">3.1 The considerations means the cost of the package, purchased by the Customer from deVine sTudio.</p>
+                    <p className="mb-1">3.2 deVine sTudio reserves the right to charge for any additional work executed by deVine sTudio:</p>
+                    <p className="mb-1">3.3 In the vent the Customer agree to pay the consideration for the services via ECS mode, than the same cannot be cancelled by the Customer amidst the terms of the agreement, unless the Agreement is earlier terminated by deVine sTudio at its sole discretion or by mutual consent of deVine sTudio and the customer.</p>
                   </div>
 
                   <div>
                     <h4 className="font-bold mb-1">4. INDEMNITY</h4>
-                    <p className="mb-1">4.1 Customer shall indemnify and hold BUILDING INDIA DIGITAL harmless from all claims, costs, proceedings, damages and expenses (including legal professional fees and expenses), awarded against or paid by BUILDING INDIA DIGITAL as a result of or in connection with any alleged or actual infringement of any third party's. intellectual property right (including copyright) or other rights arisging out of the use or supply of the information by soon behalf of the Customer to BUILDING INDIA DIGITAL.</p>
+                    <p className="mb-1">4.1 Customer shall indemnify and hold deVine sTudio harmless from all claims, costs, proceedings, damages and expenses (including legal professional fees and expenses), awarded against or paid by deVine sTudio as a result of or in connection with any alleged or actual infringement of any third party&apos;s. intellectual property right (including copyright) or other rights arisging out of the use or supply of the information by soon behalf of the Customer to deVine sTudio.</p>
                   </div>
 
                   <div>
@@ -2066,16 +2064,16 @@ const QuotationForm = () => {
 
                   <div>
                     <h4 className="font-bold mb-1">6. MISCELLANEOUS</h4>
-                    <p className="mb-1">6.1 BUILDING INDIA DIGITAL SHALL be permitted to identify customer, as BUILDING INDIA DIGITAL client and may use customer's name in connection with BUILDING INDIA DIGITAL marketing invitative.</p>
-                    <p className="mb-1">6.2 Customer agrees and permits BUILDING INDIA DIGITAL to make calls and messages on his mobile and office contact numbers subsequent to the signing of this agreement.</p>
+                    <p className="mb-1">6.1 deVine sTudio SHALL be permitted to identify customer, as deVine sTudio client and may use customer&apos;s name in connection with deVine sTudio marketing invitative.</p>
+                    <p className="mb-1">6.2 Customer agrees and permits deVine sTudio to make calls and messages on his mobile and office contact numbers subsequent to the signing of this agreement.</p>
                   </div>
 
                   <div>
                     <h4 className="font-bold mb-1">7. DISCLAIMER</h4>
-                    <p className="mb-1">7.1 BUILDING INDIA DIGITAL makes no representation, warranties or guarantees of any kind as to the level of sales, purchase, click, sales leads or other performance that customer can expect from advertising campaign through BUILDING INDIA DIGITAL any bstimated provided by BUILDING INDIA DIGITAL to the customer are not intended to create any binding obligation or to be relied upon by the customer and the same are mere estimates.</p>
-                    <p className="mb-1">7.2 BUILDING INDIA DIGITAL will not be liable for any loss of profit, loss of contract, loss of use, or nay idrect and/or indirect and/or any consequential loss damage and expenses sustained incurred by the customer as a result of any acts or omission or information or advise given in any form by or on behalf of BUILDING INDIA DIGITAL to the customer and the customer is advised to make its own inquiries and use its own judgement and/or intellect before taking any decision regarding the same.</p>
-                    <p className="mb-1">7.3 In addition to the above it is further agreed that the customer shall be solely liable for any loss or damage, whther monetary or other suffered by it as a result of any change effected by it on its own in the website by using CMS and BUILDING INDIA DIGITAL shall not be held liable any account whatsoever,</p>
-                    <p className="mb-1">7.4 Customer would be provided access to reporting interface by BUILDING INDIA DIGITAL showcasing all the critical performance parametershowever BUILDING INDIA DIGITAL accept no liability based on performance.</p>
+                    <p className="mb-1">7.1 deVine sTudio makes no representation, warranties or guarantees of any kind as to the level of sales, purchase, click, sales leads or other performance that customer can expect from advertising campaign through deVine sTudio any bstimated provided by deVine sTudio to the customer are not intended to create any binding obligation or to be relied upon by the customer and the same are mere estimates.</p>
+                    <p className="mb-1">7.2 deVine sTudio will not be liable for any loss of profit, loss of contract, loss of use, or nay idrect and/or indirect and/or any consequential loss damage and expenses sustained incurred by the customer as a result of any acts or omission or information or advise given in any form by or on behalf of deVine sTudio to the customer and the customer is advised to make its own inquiries and use its own judgement and/or intellect before taking any decision regarding the same.</p>
+                    <p className="mb-1">7.3 In addition to the above it is further agreed that the customer shall be solely liable for any loss or damage, whther monetary or other suffered by it as a result of any change effected by it on its own in the website by using CMS and deVine sTudio shall not be held liable any account whatsoever,</p>
+                    <p className="mb-1">7.4 Customer would be provided access to reporting interface by deVine sTudio showcasing all the critical performance parametershowever deVine sTudio accept no liability based on performance.</p>
                   </div>
 
                   <div>
@@ -2086,13 +2084,13 @@ const QuotationForm = () => {
                   <div>
                     <h4 className="font-bold mb-1">9. COMMUNICATION</h4>
                     <p className="mb-1">9.1 Any notice send by the customer with respect to this agreement has be in writing and has to be sent registered post at the following address. F-140, 4th Floor, Phase-8B, Mohali, Punjab.</p>
-                    <p className="mb-1">9.2 In case of any query the Customer can contact the Manager of BUILDING INDIA DIGITAL between 10Am to 6 PM between Monday to Friday on the phone number given on the face of the present invoice.</p>
+                    <p className="mb-1">9.2 In case of any query the Customer can contact the Manager of deVine sTudio between 10Am to 6 PM between Monday to Friday on the phone number given on the face of the present invoice.</p>
                   </div>
 
                   <div>
                     <h4 className="font-bold mb-1">10. GOVERNING LAW AND JURISDICTION</h4>
                     <p className="mb-1">10.1 The agreement, its validity, construction, interpretation, effect, performance and termination shall be governed by the laws (both substantive and procedural) as applicable in India From time to time.</p>
-                    <p className="mb-1">10.2 Any dispute or diffrence arising out of or in connection with this agreement including its interpretation there of between BUILDING INDIA DIGITAL customer shall be subject to the exclusive jurisdiction to the courts of Mohali (Punjab) only.</p>
+                    <p className="mb-1">10.2 Any dispute or diffrence arising out of or in connection with this agreement including its interpretation there of between deVine sTudio customer shall be subject to the exclusive jurisdiction to the courts of Mohali (Punjab) only.</p>
                   </div>
 
                   <div>
