@@ -1041,7 +1041,11 @@ const QuotationPDF = ({ formData, quotationInfo, subscriptionItems }) => {
               </View>
               <View style={[styles.paymentItem, { marginBottom: paymentMarginBottom }]}>
                 <Text style={[styles.paymentLabel, { fontSize: paymentLabelFont }]}>Account Name</Text>
-                <Text style={[styles.paymentValue, { fontSize: paymentValFont }]}>{formData.accountName || BANK_DETAILS.accountName}</Text>
+                <Text style={[styles.paymentValue, { fontSize: paymentValFont }]}>
+                  {formData.accountName && formData.accountName.toLowerCase() !== 'building india digital'
+                    ? formData.accountName
+                    : BANK_DETAILS.accountName}
+                </Text>
               </View>
               <View style={[styles.paymentItem, { marginBottom: paymentMarginBottom }]}>
                 <Text style={[styles.paymentLabel, { fontSize: paymentLabelFont }]}>IFSC Code</Text>
@@ -1979,7 +1983,11 @@ const QuotationForm = () => {
                     </div>
                     <div className="mb-2">
                       <div className="text-sm font-bold text-gray-700">Account Name</div>
-                      <div className="text-sm font-semibold text-gray-900">{formData.accountName || BANK_DETAILS.accountName}</div>
+                      <div className="text-sm font-semibold text-gray-900">
+                        {formData.accountName && formData.accountName.toLowerCase() !== 'building india digital'
+                          ? formData.accountName
+                          : BANK_DETAILS.accountName}
+                      </div>
                     </div>
                     <div className="mb-2">
                       <div className="text-sm font-bold text-gray-700">IFSC Code</div>
@@ -2150,7 +2158,7 @@ const QuotationForm = () => {
                                   onClick={async () => {
                                     try {
                                       const blob = await pdf(<QuotationPDF
-                                        formData={quot.formData}
+                                        formData={{ ...quot.formData, ...BANK_DETAILS }}
                                         quotationInfo={quot.quotationInfo || INITIAL_QUOTATION_INFO}
                                         subscriptionItems={quot.subscriptionItems || []}
                                       />).toBlob();
