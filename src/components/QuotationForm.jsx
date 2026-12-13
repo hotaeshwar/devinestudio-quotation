@@ -32,7 +32,7 @@ const CURRENCY_SYMBOLS_PDF = {
 const BANK_DETAILS = {
   bankName: 'Au Small Finance Bank (Zirakpur)',
   accountNumber: '2502247976915837',
-  accountName: 'Building India Digital',
+  accountName: 'DEVINE STUDIO',
   ifscCode: 'AUBL0002479'
 };
 
@@ -1040,6 +1040,10 @@ const QuotationPDF = ({ formData, quotationInfo, subscriptionItems }) => {
                 <Text style={[styles.paymentValue, { fontSize: paymentValFont }]}>{formData.accountNumber}</Text>
               </View>
               <View style={[styles.paymentItem, { marginBottom: paymentMarginBottom }]}>
+                <Text style={[styles.paymentLabel, { fontSize: paymentLabelFont }]}>Account Name</Text>
+                <Text style={[styles.paymentValue, { fontSize: paymentValFont }]}>{formData.accountName || BANK_DETAILS.accountName}</Text>
+              </View>
+              <View style={[styles.paymentItem, { marginBottom: paymentMarginBottom }]}>
                 <Text style={[styles.paymentLabel, { fontSize: paymentLabelFont }]}>IFSC Code</Text>
                 <Text style={[styles.paymentValue, { fontSize: paymentValFont }]}>{formData.ifscCode}</Text>
               </View>
@@ -1972,6 +1976,10 @@ const QuotationForm = () => {
                     <div className="mb-2">
                       <div className="text-sm font-bold text-gray-700">Account Number</div>
                       <div className="text-sm font-semibold text-gray-900">{formData.accountNumber}</div>
+                    </div>
+                    <div className="mb-2">
+                      <div className="text-sm font-bold text-gray-700">Account Name</div>
+                      <div className="text-sm font-semibold text-gray-900">{formData.accountName || BANK_DETAILS.accountName}</div>
                     </div>
                     <div className="mb-2">
                       <div className="text-sm font-bold text-gray-700">IFSC Code</div>
