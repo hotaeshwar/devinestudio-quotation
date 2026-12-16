@@ -843,8 +843,8 @@ const QuotationPDF = ({ formData, quotationInfo, subscriptionItems }) => {
     return acc + getVisibleTextLength(item.serialNumber) + getVisibleTextLength(item.subscription);
   }, 0);
 
-  // Dynamic layout settings - comfortable, readable, natural pagination across 2 pages
-  const isCompact = totalTextLength > 600 || subscriptionItems.length > 2;
+  // Uniform layout settings across all PDFs
+  const isCompact = false;
   const isExtraCompact = false;
   const isUltraCompact = false;
 
@@ -1009,7 +1009,6 @@ const QuotationPDF = ({ formData, quotationInfo, subscriptionItems }) => {
                   marginTop: -2,
                 }
               ]}
-              wrap={false}
             >
               {/* Left column label — fixed 20% width */}
               <View
