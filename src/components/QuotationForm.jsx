@@ -413,12 +413,14 @@ const HtmlToPdf = ({ html, customStyle, verticalAlignment = 'top', isCompact = f
     return '';
   };
 
-  const blockMargin = 2.5;
-  const listMargin = 2.0;
-  const listItemMargin = 1.5;
-  const fallbackMargin = 1.5;
+  const blockMargin = isCompact ? 3.0 : 3.5;
+  const listMargin = isCompact ? 2.5 : 3.0;
+  const listItemMargin = isCompact ? 1.8 : 2.2;
+  const fallbackMargin = 2.0;
 
-  // Process block node (returns <View> containing <Text>)
+  const BLOCK_TAGS = new Set(['p', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'div', 'ul', 'ol', 'table', 'section', 'article', 'blockquote', 'main', 'header', 'footer', 'hr']);
+
+  // Process block node (returns <View> containing <Text> or nested blocks)
   const renderBlockNode = (node, keyIndex) => {
     if (node.nodeType === 3) {
       const text = normalizeCurrencyText(node.textContent.replace(/&nbsp;/g, ' ').replace(/\u00A0/g, ' ')).trim();
@@ -434,6 +436,11 @@ const HtmlToPdf = ({ html, customStyle, verticalAlignment = 'top', isCompact = f
       const tag = node.tagName.toLowerCase();
       if (tag === 'br') {
         return null;
+      }
+      if (tag === 'hr') {
+        return (
+          <View key={`blk-${keyIndex}`} style={{ borderBottomWidth: 1, borderBottomColor: '#cccccc', borderBottomStyle: 'solid', marginVertical: 4, width: '100%' }} />
+        );
       }
       let blockStyle = { ...customStyle, marginTop: 0, marginBottom: 0, padding: 0 };
       let textAlign = customStyle?.textAlign || 'left';
@@ -455,14 +462,47 @@ const HtmlToPdf = ({ html, customStyle, verticalAlignment = 'top', isCompact = f
         textAlign = node.getAttribute('align');
       }
 
+      const hasBlockChildren = Array.from(node.children || []).some(child =>
+        BLOCK_TAGS.has(child.tagName.toLowerCase())
+      );
+
+      if (['div', 'section', 'article', 'blockquote', 'main', 'header', 'footer'].includes(tag) && hasBlockChildren) {
+        const renderedChildren = Array.from(node.childNodes)
+          .map((child, idx) => renderBlockNode(child, `${keyIndex}-${idx}`))
+          .filter(Boolean);
+        if (renderedChildren.length === 0) return null;
+        return (
+          <View key={`blk-${keyIndex}`} style={{ width: '100%', marginBottom: blockMargin }}>
+            {renderedChildren}
+          </View>
+        );
+      }
+
       if (['p', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'div'].includes(tag)) {
+        if (hasBlockChildren) {
+          const renderedChildren = Array.from(node.childNodes)
+            .map((child, idx) => renderBlockNode(child, `${keyIndex}-${idx}`))
+            .filter(Boolean);
+          if (renderedChildren.length === 0) return null;
+          return (
+            <View key={`blk-${keyIndex}`} style={{ width: '100%', marginBottom: blockMargin }}>
+              {renderedChildren}
+            </View>
+          );
+        }
+
         const rawText = (node.textContent || '').replace(/[\s\u00A0&nbsp;]+/g, '');
         if (rawText.length === 0) {
           return null; // Ignore completely blank paragraphs
         }
 
+        const isHeading = ['h1', 'h2', 'h3', 'h4', 'h5', 'h6'].includes(tag);
+        if (isHeading) {
+          blockStyle.fontFamily = 'Helvetica-Bold';
+        }
+
         const inlineContent = Array.from(node.childNodes)
-          .map((child, idx) => processInlineNode(child, `inl-${keyIndex}-${idx}`, {}))
+          .map((child, idx) => processInlineNode(child, `inl-${keyIndex}-${idx}`, isHeading ? { fontFamily: 'Helvetica-Bold' } : {}))
           .flat(Infinity)
           .filter(Boolean);
 
@@ -470,7 +510,7 @@ const HtmlToPdf = ({ html, customStyle, verticalAlignment = 'top', isCompact = f
           return null;
         }
         return (
-          <View key={`blk-${keyIndex}`} style={{ marginBottom: blockMargin, width: '100%' }}>
+          <View key={`blk-${keyIndex}`} style={{ marginTop: isHeading ? 3 : 0, marginBottom: blockMargin, width: '100%' }}>
             <Text style={{ ...blockStyle, width: '100%', textAlign, marginTop: 0, marginBottom: 0, padding: 0 }}>{inlineContent}</Text>
           </View>
         );
@@ -485,6 +525,26 @@ const HtmlToPdf = ({ html, customStyle, verticalAlignment = 'top', isCompact = f
         return (
           <View key={`blk-${keyIndex}`} style={{ marginBottom: listMargin, paddingLeft: isExtraCompact ? 2 : 6, width: '100%' }}>
             {validListItems.map((liNode, liIdx) => {
+              const liHasBlockChildren = Array.from(liNode.children || []).some(child =>
+                BLOCK_TAGS.has(child.tagName.toLowerCase())
+              );
+
+              if (liHasBlockChildren) {
+                const liChildren = Array.from(liNode.childNodes)
+                  .map((child, idx) => renderBlockNode(child, `li-blk-${keyIndex}-${liIdx}-${idx}`))
+                  .filter(Boolean);
+                return (
+                  <View key={`li-row-${keyIndex}-${liIdx}`} style={{ flexDirection: 'row', marginBottom: listItemMargin, width: '100%', alignItems: 'flex-start' }}>
+                    <Text style={{ ...blockStyle, width: 11, marginRight: 3, marginTop: 0, marginBottom: 0, padding: 0 }}>
+                      {tag === 'ol' ? `${liIdx + 1}.` : '•'}
+                    </Text>
+                    <View style={{ flex: 1 }}>
+                      {liChildren}
+                    </View>
+                  </View>
+                );
+              }
+
               const inlineContent = Array.from(liNode.childNodes)
                 .map((child, idx) => processInlineNode(child, `li-${keyIndex}-${liIdx}-${idx}`, {}))
                 .flat(Infinity)
@@ -497,7 +557,7 @@ const HtmlToPdf = ({ html, customStyle, verticalAlignment = 'top', isCompact = f
 
               return (
                 <View key={`li-row-${keyIndex}-${liIdx}`} style={{ flexDirection: 'row', marginBottom: listItemMargin, width: '100%', alignItems: 'flex-start' }}>
-                  <Text style={{ ...blockStyle, width: 9, marginRight: 3, marginTop: 0, marginBottom: 0, padding: 0 }}>
+                  <Text style={{ ...blockStyle, width: 11, marginRight: 3, marginTop: 0, marginBottom: 0, padding: 0 }}>
                     {tag === 'ol' ? `${liIdx + 1}.` : '•'}
                   </Text>
                   <View style={{ flex: 1 }}>
@@ -791,20 +851,20 @@ const QuotationPDF = ({ formData, quotationInfo, subscriptionItems }) => {
   const clientInfoMarginBottom = isCompact ? 3 : 5;
   const clientInfoRowMarginBottom = isCompact ? 1.5 : 2.5;
   const tableHeaderMarginTop = isCompact ? 6 : 8;
-  const tableMarginBottom = isCompact ? 6 : 8;
+  const tableMarginBottom = isCompact ? 8 : 10;
   const tableHeaderMinHeight = 24;
-  const tableCellPadding = isCompact ? 3.5 : 4.5;
+  const tableCellPadding = isCompact ? 5 : 6;
   const tableFontSize = isCompact ? 9.0 : 9.5;
   const amountFontSize = isCompact ? 12 : 13.5;
   const noteFontSize = isCompact ? 10.5 : 12;
   const wordAmountFontSize = isCompact ? 9.5 : 10.5;
-  const amountSectionPadding = isCompact ? 3 : 4;
-  const spacingMargin = isCompact ? 5 : 8;
+  const amountSectionPadding = isCompact ? 5 : 6;
+  const spacingMargin = isCompact ? 8 : 10;
   const sectionHeaderFont = isCompact ? 11 : 12.5;
-  const sectionHeaderMarginBottom = isCompact ? 3 : 4;
+  const sectionHeaderMarginBottom = isCompact ? 4 : 5;
   const paymentLabelFont = isCompact ? 9.0 : 10.0;
   const paymentValFont = isCompact ? 9.0 : 10.0;
-  const paymentMarginBottom = isCompact ? 2.5 : 3.5;
+  const paymentMarginBottom = isCompact ? 4.5 : 5.5;
   const declarationTextFont = isCompact ? 8.5 : 9.5;
   const declarationItemFont = isCompact ? 8.0 : 9.0;
   const declarationItemLineHeight = 1.25;
@@ -816,7 +876,7 @@ const QuotationPDF = ({ formData, quotationInfo, subscriptionItems }) => {
   const cellStyle = {
     ...styles.tableCell,
     fontSize: tableFontSize,
-    lineHeight: 1.28,
+    lineHeight: 1.35,
     marginTop: 0,
     marginBottom: 0,
     padding: 0
