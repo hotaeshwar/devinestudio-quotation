@@ -630,7 +630,11 @@ const HtmlToPdf = ({ html, customStyle, verticalAlignment = 'top', isCompact = f
           }
         }
         if (!baseColWidths) {
-          baseColWidths = Array(maxCols).fill(100 / maxCols);
+          if (maxCols === 2) {
+            baseColWidths = [70, 30];
+          } else {
+            baseColWidths = Array(maxCols).fill(100 / maxCols);
+          }
         }
 
         // Check if table has borders
@@ -718,7 +722,7 @@ const HtmlToPdf = ({ html, customStyle, verticalAlignment = 'top', isCompact = f
                     const tableCellStyle = {
                       ...customStyle,
                       fontSize: isCompact ? 8.5 : 9.0,
-                      lineHeight: 1.3,
+                      lineHeight: 1.15,
                       fontFamily: cellFontFamily,
                       color: cellColor,
                       textAlign: cellTextAlign,
@@ -775,8 +779,8 @@ const HtmlToPdf = ({ html, customStyle, verticalAlignment = 'top', isCompact = f
                             borderRightColor: '#000000',
                             borderRightStyle: 'solid',
                           } : {}),
-                          paddingTop: 5,
-                          paddingBottom: 5,
+                          paddingTop: 4,
+                          paddingBottom: 7,
                           paddingLeft: 6,
                           paddingRight: 6,
                           justifyContent: cellVAlign,
