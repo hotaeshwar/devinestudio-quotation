@@ -413,15 +413,15 @@ const HtmlToPdf = ({ html, customStyle, verticalAlignment = 'top', isCompact = f
     return '';
   };
 
-  const blockMargin = isCompact ? 3.0 : 3.5;
-  const listMargin = isCompact ? 2.5 : 3.0;
-  const listItemMargin = isCompact ? 1.8 : 2.2;
-  const fallbackMargin = 2.0;
+  const blockMargin = 2.2;
+  const listMargin = 2.0;
+  const listItemMargin = 1.2;
+  const fallbackMargin = 1.5;
 
   const BLOCK_TAGS = new Set(['p', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'div', 'ul', 'ol', 'table', 'section', 'article', 'blockquote', 'main', 'header', 'footer', 'hr']);
 
   // Process block node (returns <View> containing <Text> or nested blocks)
-  const renderBlockNode = (node, keyIndex) => {
+  const renderBlockNode = (node, keyIndex, compactBottom = false) => {
     if (node.nodeType === 3) {
       const text = normalizeCurrencyText(node.textContent.replace(/&nbsp;/g, ' ').replace(/\u00A0/g, ' ')).trim();
       if (!text) return null;
@@ -510,7 +510,7 @@ const HtmlToPdf = ({ html, customStyle, verticalAlignment = 'top', isCompact = f
           return null;
         }
         return (
-          <View key={`blk-${keyIndex}`} style={{ marginTop: isHeading ? 3 : 0, marginBottom: blockMargin, width: '100%' }}>
+          <View key={`blk-${keyIndex}`} style={{ marginTop: isHeading ? 2.5 : 0, marginBottom: compactBottom ? 0 : blockMargin, width: '100%' }}>
             <Text style={{ ...blockStyle, width: '100%', textAlign, marginTop: 0, marginBottom: 0, padding: 0 }}>{inlineContent}</Text>
           </View>
         );
@@ -530,8 +530,9 @@ const HtmlToPdf = ({ html, customStyle, verticalAlignment = 'top', isCompact = f
               );
 
               if (liHasBlockChildren) {
-                const liChildren = Array.from(liNode.childNodes)
-                  .map((child, idx) => renderBlockNode(child, `li-blk-${keyIndex}-${liIdx}-${idx}`))
+                const liChildElements = Array.from(liNode.childNodes);
+                const liChildren = liChildElements
+                  .map((child, idx) => renderBlockNode(child, `li-blk-${keyIndex}-${liIdx}-${idx}`, idx === liChildElements.length - 1))
                   .filter(Boolean);
                 return (
                   <View key={`li-row-${keyIndex}-${liIdx}`} style={{ flexDirection: 'row', marginBottom: listItemMargin, width: '100%', alignItems: 'flex-start' }}>
@@ -848,39 +849,39 @@ const QuotationPDF = ({ formData, quotationInfo, subscriptionItems }) => {
   const isExtraCompact = false;
   const isUltraCompact = false;
 
-  const logoWidth = isCompact ? 290 : 315;
-  const logoHeight = isCompact ? 106 : 122;
-  const headerBottomMargin = isCompact ? 5 : 8;
-  const headerRowMargin = isCompact ? 2 : 4;
-  const clientInfoMarginBottom = isCompact ? 3 : 5;
-  const clientInfoRowMarginBottom = isCompact ? 1.5 : 2.5;
-  const tableHeaderMarginTop = isCompact ? 6 : 8;
-  const tableMarginBottom = isCompact ? 8 : 10;
-  const tableHeaderMinHeight = 24;
-  const tableCellPadding = isCompact ? 5 : 6;
-  const tableFontSize = isCompact ? 9.0 : 9.5;
-  const amountFontSize = isCompact ? 12 : 13.5;
-  const noteFontSize = isCompact ? 10.5 : 12;
-  const wordAmountFontSize = isCompact ? 9.5 : 10.5;
-  const amountSectionPadding = isCompact ? 5 : 6;
-  const spacingMargin = isCompact ? 8 : 10;
-  const sectionHeaderFont = isCompact ? 11 : 12.5;
-  const sectionHeaderMarginBottom = isCompact ? 4 : 5;
-  const paymentLabelFont = isCompact ? 9.0 : 10.0;
-  const paymentValFont = isCompact ? 9.0 : 10.0;
-  const paymentMarginBottom = isCompact ? 4.5 : 5.5;
-  const declarationTextFont = isCompact ? 8.5 : 9.5;
-  const declarationItemFont = isCompact ? 8.0 : 9.0;
+  const logoWidth = 260;
+  const logoHeight = 95;
+  const headerBottomMargin = 6;
+  const headerRowMargin = 3;
+  const clientInfoMarginBottom = 4;
+  const clientInfoRowMarginBottom = 2.0;
+  const tableHeaderMarginTop = 6;
+  const tableMarginBottom = 8;
+  const tableHeaderMinHeight = 22;
+  const tableCellPadding = 4.5;
+  const tableFontSize = 9.0;
+  const amountFontSize = 13.0;
+  const noteFontSize = 11.5;
+  const wordAmountFontSize = 10.0;
+  const amountSectionPadding = 5;
+  const spacingMargin = 8;
+  const sectionHeaderFont = 12.0;
+  const sectionHeaderMarginBottom = 4;
+  const paymentLabelFont = 9.5;
+  const paymentValFont = 9.5;
+  const paymentMarginBottom = 4.5;
+  const declarationTextFont = 9.0;
+  const declarationItemFont = 8.5;
   const declarationItemLineHeight = 1.25;
-  const signatureSectionMarginTop = isCompact ? 12 : 16;
-  const signatureImageWidth = isCompact ? 110 : 125;
-  const signatureImageHeight = isCompact ? 48 : 56;
-  const signatureLabelFont = isCompact ? 10.0 : 11.0;
+  const signatureSectionMarginTop = 14;
+  const signatureImageWidth = 120;
+  const signatureImageHeight = 52;
+  const signatureLabelFont = 10.5;
 
   const cellStyle = {
     ...styles.tableCell,
     fontSize: tableFontSize,
-    lineHeight: 1.35,
+    lineHeight: 1.24,
     marginTop: 0,
     marginBottom: 0,
     padding: 0
