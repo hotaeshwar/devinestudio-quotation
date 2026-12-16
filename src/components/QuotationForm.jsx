@@ -75,8 +75,8 @@ const styles = StyleSheet.create({
   page: {
     flexDirection: 'column',
     backgroundColor: '#FFFFFF',
-    paddingTop: 14,
-    paddingBottom: 14,
+    paddingTop: 12,
+    paddingBottom: 12,
     paddingHorizontal: 12,
     fontFamily: 'Helvetica',
   },
@@ -854,16 +854,16 @@ const QuotationPDF = ({ formData, quotationInfo, subscriptionItems }) => {
   const isExtraCompact = false;
   const isUltraCompact = false;
 
-  const logoWidth = 265;
-  const logoHeight = 95;
-  const headerBottomMargin = 5;
+  const logoWidth = 250;
+  const logoHeight = 86;
+  const headerBottomMargin = 4;
   const headerRowMargin = 2;
   const clientInfoMarginBottom = 3;
   const clientInfoRowMarginBottom = 2;
   const tableHeaderMarginTop = 4;
-  const tableMarginBottom = 6;
+  const tableMarginBottom = 3;
   const tableHeaderMinHeight = 22;
-  const tableCellPadding = 3.5;
+  const tableCellPadding = 3;
   const tableFontSize = 8.5;
   const amountFontSize = isCompact ? 12 : 13.5;
   const noteFontSize = isCompact ? 10.5 : 12;
