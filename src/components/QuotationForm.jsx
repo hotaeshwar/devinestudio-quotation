@@ -689,7 +689,7 @@ const HtmlToPdf = ({ html, customStyle, verticalAlignment = 'top', isCompact = f
                     let cellTextAlign = isTh ? 'center' : (customStyle?.textAlign || 'left');
                     let cellFontFamily = isTh ? 'Helvetica-Bold' : (customStyle?.fontFamily || 'Helvetica');
                     let cellColor = customStyle?.color || '#000000';
-                    let cellVAlign = 'center';
+                    let cellVAlign = 'flex-start';
 
                     const cStyle = cell.getAttribute && cell.getAttribute('style');
                     if (cStyle) {
@@ -718,7 +718,7 @@ const HtmlToPdf = ({ html, customStyle, verticalAlignment = 'top', isCompact = f
                     const tableCellStyle = {
                       ...customStyle,
                       fontSize: isCompact ? 8.5 : 9.0,
-                      lineHeight: 1.25,
+                      lineHeight: 1.3,
                       fontFamily: cellFontFamily,
                       color: cellColor,
                       textAlign: cellTextAlign,
@@ -775,10 +775,10 @@ const HtmlToPdf = ({ html, customStyle, verticalAlignment = 'top', isCompact = f
                             borderRightColor: '#000000',
                             borderRightStyle: 'solid',
                           } : {}),
-                          paddingTop: 3,
-                          paddingBottom: 3,
-                          paddingLeft: 4,
-                          paddingRight: 4,
+                          paddingTop: 5,
+                          paddingBottom: 5,
+                          paddingLeft: 6,
+                          paddingRight: 6,
                           justifyContent: cellVAlign,
                           ...(cellBgColor ? { backgroundColor: cellBgColor } : {}),
                         }}
