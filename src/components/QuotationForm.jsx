@@ -413,10 +413,10 @@ const HtmlToPdf = ({ html, customStyle, verticalAlignment = 'top', isCompact = f
     return '';
   };
 
-  const blockMargin = 2.2;
-  const listMargin = 2.0;
-  const listItemMargin = 1.2;
-  const fallbackMargin = 1.5;
+  const blockMargin = 1.6;
+  const listMargin = 1.4;
+  const listItemMargin = 0.8;
+  const fallbackMargin = 1.2;
 
   const BLOCK_TAGS = new Set(['p', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'div', 'ul', 'ol', 'table', 'section', 'article', 'blockquote', 'main', 'header', 'footer', 'hr']);
 
@@ -660,6 +660,7 @@ const HtmlToPdf = ({ html, customStyle, verticalAlignment = 'top', isCompact = f
                 borderStyle: 'solid',
               } : {}),
             }}
+            wrap={false}
           >
             {parsedRows.map((r, rIdx) => {
               let rowBgColor = null;
@@ -726,8 +727,8 @@ const HtmlToPdf = ({ html, customStyle, verticalAlignment = 'top', isCompact = f
 
                     const tableCellStyle = {
                       ...customStyle,
-                      fontSize: isCompact ? 8.5 : 9.0,
-                      lineHeight: 1.2,
+                      fontSize: 8.2,
+                      lineHeight: 1.15,
                       fontFamily: cellFontFamily,
                       color: cellColor,
                       textAlign: cellTextAlign,
@@ -784,8 +785,8 @@ const HtmlToPdf = ({ html, customStyle, verticalAlignment = 'top', isCompact = f
                             borderRightColor: '#000000',
                             borderRightStyle: 'solid',
                           } : {}),
-                          paddingTop: 2,
-                          paddingBottom: 10,
+                          paddingTop: 2.5,
+                          paddingBottom: 5,
                           paddingLeft: 6,
                           paddingRight: 6,
                           justifyContent: cellVAlign,
@@ -853,17 +854,17 @@ const QuotationPDF = ({ formData, quotationInfo, subscriptionItems }) => {
   const isExtraCompact = false;
   const isUltraCompact = false;
 
-  const logoWidth = isCompact ? 290 : 315;
-  const logoHeight = isCompact ? 106 : 122;
-  const headerBottomMargin = isCompact ? 5 : 8;
-  const headerRowMargin = isCompact ? 2 : 4;
-  const clientInfoMarginBottom = isCompact ? 3 : 5;
-  const clientInfoRowMarginBottom = isCompact ? 1.5 : 2.5;
-  const tableHeaderMarginTop = isCompact ? 6 : 8;
-  const tableMarginBottom = isCompact ? 8 : 10;
-  const tableHeaderMinHeight = 24;
-  const tableCellPadding = 4.5;
-  const tableFontSize = 9.0;
+  const logoWidth = 265;
+  const logoHeight = 95;
+  const headerBottomMargin = 5;
+  const headerRowMargin = 2;
+  const clientInfoMarginBottom = 3;
+  const clientInfoRowMarginBottom = 2;
+  const tableHeaderMarginTop = 4;
+  const tableMarginBottom = 6;
+  const tableHeaderMinHeight = 22;
+  const tableCellPadding = 3.5;
+  const tableFontSize = 8.5;
   const amountFontSize = isCompact ? 12 : 13.5;
   const noteFontSize = isCompact ? 10.5 : 12;
   const wordAmountFontSize = isCompact ? 9.5 : 10.5;
@@ -885,7 +886,7 @@ const QuotationPDF = ({ formData, quotationInfo, subscriptionItems }) => {
   const cellStyle = {
     ...styles.tableCell,
     fontSize: tableFontSize,
-    lineHeight: 1.24,
+    lineHeight: 1.18,
     marginTop: 0,
     marginBottom: 0,
     padding: 0
