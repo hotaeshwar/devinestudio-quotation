@@ -1237,7 +1237,8 @@ const TinyMCEEditor = ({ content, onClose, onSave }) => {
           </button>
         </div>
         <Editor
-          apiKey="g1kgvpz3sdqd2dq5uhk0i206p7ejh2ttx7drt78gh6tzah7g"
+          tinymceScriptSrc="/tinymce/tinymce.min.js"
+          licenseKey="gpl"
           onInit={(evt, editor) => editorRef.current = editor}
           initialValue={content}
           init={{
